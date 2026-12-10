@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お焚き上げ</title>
+<meta name="description" content="画像を焚き火にくべてお焚き上げし、除霊済のファイルとしてダウンロードできます。">
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    color-scheme: dark;
+    --bg: #0b0a10;
+    --text: #e9e2d4;
+    --muted: #9a917f;
+    --fire: #ff8a2a;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px 48px;
+    background: radial-gradient(ellipse at 50% 70%, #1a1420 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    line-height: 1.7;
+  }
+
+  main {
+    width: min(100%, 480px);
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+  }
+
+  .lead {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 焚き火（ドロップ領域） */
+  .bonfire {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    margin-top: 16px;
+    border: 1px dashed transparent;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .bonfire:hover,
+  .bonfire.is-dragover {
+    border-color: rgb(255 138 42 / 0.6);
+    background-color: rgb(255 138 42 / 0.05);
+  }
+
+  .bonfire:focus-within {
+    outline: 2px solid var(--fire);
+    outline-offset: 4px;
+  }
+
+  /* 着火時の地面の照り返し */
+  .bonfire::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2%;
+    width: 110%;
+    aspect-ratio: 2 / 1;
+    translate: -50% 0;
+    background: radial-gradient(ellipse at center, rgb(255 120 30 / 0.35), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.8s;
+    pointer-events: none;
+  }
+
+  .bonfire.is-lit::before {
+    opacity: 1;
+  }
+
+  .bonfire canvas,
+  .offerings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .logs {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    width: 72%;
+    height: auto;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  .logs .ember {
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+
+  .bonfire.is-lit .logs .ember {
+    opacity: 1;
+  }
+
+  /* 燃えている間だけ現れるお坊さん */
+  .monk {
+    position: absolute;
+    left: 0;
+    bottom: 6%;
+    width: 25%;
+    height: auto;
+    opacity: 0;
+    translate: -8px 0;
+    transform-origin: 40% 100%;
+    transition: opacity 0.6s, translate 0.6s;
+    pointer-events: none;
+  }
+
+  .monk--right {
+    --bow: -5deg;
+    left: auto;
+    right: 0;
+    translate: 8px 0;
+    transform-origin: 60% 100%;
+  }
+
+  .bonfire.is-lit .monk {
+    opacity: 1;
+    translate: 0 0;
+    animation: pray 2.6s ease-in-out infinite;
+  }
+
+  @keyframes pray {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(var(--bow, 5deg));
+    }
+  }
+
+  .hint {
+    position: absolute;
+    inset: 22% 0 auto;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    transition: opacity 0.4s;
+  }
+
+  .bonfire.is-lit .hint {
+    opacity: 0;
+  }
+
+  /* くべられた画像 */
+  .offerings img {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    max-width: 44%;
+    max-height: 34%;
+    border: 3px solid #f4efe4;
+    translate: -50% -50%;
+    rotate: var(--tilt, 0deg);
+    animation: burn var(--burn-ms, 4000ms) ease-in forwards;
+  }
+
+  @keyframes burn {
+    0% {
+      opacity: 0;
+      transform: translateY(-90%) scale(1.05);
+      filter: none;
+    }
+    15% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: none;
+    }
+    45% {
+      filter: sepia(0.8) brightness(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(45%) scale(0.55);
+      filter: sepia(1) brightness(0.1);
+    }
+  }
+
+  .status {
+    min-height: 1.7em;
+    margin: 12px 0 0;
+  }
+
+  .results {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .results a {
+    display: block;
+    padding: 12px 16px;
+    border: 1px solid rgb(255 138 42 / 0.5);
+    border-radius: 8px;
+    color: #ffd9a8;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color 0.2s;
+  }
+
+  .results a::before {
+    content: "↓ ";
+  }
+
+  .results a:hover {
+    background-color: rgb(255 138 42 / 0.12);
+  }
+
+  .results a:focus-visible {
+    outline: 2px solid var(--fire);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offerings img {
+      animation: none;
+      opacity: 0.6;
+    }
+
+    .bonfire.is-lit .monk {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>お焚き上げ</h1>
+  <p class="lead">画像を焚き火にくべてください</p>
+
+  <label class="bonfire" id="bonfire">
+    <input class="visually-hidden" id="file-input" type="file" accept="image/*" multiple>
+    <span class="visually-hidden">お焚き上げする画像を選択</span>
+    <svg class="logs" viewBox="0 0 320 120" aria-hidden="true">
+      <ellipse cx="160" cy="104" rx="140" ry="14" fill="#000" opacity="0.45"/>
+      <g stroke="#1c120b" stroke-width="2">
+        <rect x="40" y="70" width="240" height="26" rx="13" fill="#4a2f1c" transform="rotate(-9 160 83)"/>
+        <rect x="40" y="70" width="240" height="26" rx="13" fill="#5a3a22" transform="rotate(9 160 83)"/>
+        <rect x="70" y="52" width="180" height="24" rx="12" fill="#3f2817" transform="rotate(-24 160 64)"/>
+        <rect x="70" y="52" width="180" height="24" rx="12" fill="#523420" transform="rotate(24 160 64)"/>
+      </g>
+      <g fill="#2a2a30" stroke="#17171b" stroke-width="2">
+        <ellipse cx="38" cy="102" rx="22" ry="13"/>
+        <ellipse cx="96" cy="110" rx="24" ry="10"/>
+        <ellipse cx="160" cy="112" rx="26" ry="8"/>
+        <ellipse cx="226" cy="110" rx="24" ry="10"/>
+        <ellipse cx="284" cy="102" rx="22" ry="13"/>
+      </g>
+      <g class="ember" fill="#ff7a1a">
+        <ellipse cx="160" cy="80" rx="70" ry="10" opacity="0.55"/>
+        <ellipse cx="160" cy="80" rx="36" ry="6" fill="#ffd27a" opacity="0.8"/>
+      </g>
+    </svg>
+    <svg class="monk" viewBox="0 0 120 150" aria-hidden="true">
+      <g id="monk-figure">
+      <rect x="10" y="134" width="102" height="13" rx="6.5" fill="#6b2130"/>
+      <!-- 衣 -->
+      <path d="M50 50 Q30 72 24 122 L24 136 Q62 144 106 137 Q110 127 97 122 L82 118 Q86 80 74 50 Z" fill="#3b2c4d" stroke="#1b1424" stroke-width="2"/>
+      <!-- 袈裟 -->
+      <path d="M52 50 L74 50 Q82 70 82 96 L70 112 Q46 96 44 62 Z" fill="#c9922e" stroke="#7d5a17" stroke-width="1.5"/>
+      <!-- 頭 -->
+      <circle cx="63" cy="30" r="20" fill="#e8c39e" stroke="#8a6a4c" stroke-width="2"/>
+      <path d="M55 29 q3 4 0 8" fill="none" stroke="#8a6a4c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M70 30 q4 3 8 0" fill="none" stroke="#4a3626" stroke-width="2" stroke-linecap="round"/>
+      <!-- 袖と合掌 -->
+      <path d="M50 60 Q72 58 92 72 L88 88 Q66 94 48 84 Z" fill="#4a3960" stroke="#1b1424" stroke-width="2"/>
+      <ellipse cx="96" cy="66" rx="5" ry="13" fill="#e8c39e" stroke="#8a6a4c" stroke-width="1.5" transform="rotate(14 96 66)"/>
+      <!-- 数珠 -->
+      <circle cx="94" cy="80" r="9" fill="none" stroke="#5a3a22" stroke-width="3.5" stroke-dasharray="1 4.6" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <!-- 右側は左右反転して再利用 -->
+    <svg class="monk monk--right" viewBox="0 0 120 150" aria-hidden="true">
+      <use href="#monk-figure" transform="translate(120 0) scale(-1 1)"/>
+    </svg>
+    <div class="offerings" id="offerings" aria-hidden="true"></div>
+    <canvas id="fire" aria-hidden="true"></canvas>
+    <span class="hint" aria-hidden="true">ここに画像をドロップ<br>またはクリックして選択</span>
+  </label>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <ul class="results" id="results" aria-label="除霊済ファイル"></ul>
+</main>
+
+<script>
+(() => {
+  const PREFIX = '除霊済_';
+  const BURN_MS = 4000;
+  const IMAGE_EXT = /\.(jpe?g|png|gif|webp|avif|bmp|svg|heic|heif|tiff?)$/i;
+
+  const bonfire = document.getElementById('bonfire');
+  const input = document.getElementById('file-input');
+  const offerings = document.getElementById('offerings');
+  const statusEl = document.getElementById('status');
+  const results = document.getElementById('results');
+  const canvas = document.getElementById('fire');
+  const ctx = canvas.getContext('2d');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- 炎のパーティクル ---------- */
+  const particles = [];
+  let width = 0;
+  let height = 0;
+  let intensity = 0;
+  let target = 0;
+  let rafId = 0;
+  let lastTime = 0;
+
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const spawn = () => {
+    const scale = width / 400;
+    const spark = Math.random() < 0.06;
+    particles.push({
+      x: width / 2 + (Math.random() - 0.5) * width * 0.34,
+      y: height * 0.8 + Math.random() * 12,
+      vx: (Math.random() - 0.5) * (spark ? 2.4 : 0.7),
+      vy: -(spark ? 4 + Math.random() * 4 : 1.4 + Math.random() * 2.6) * (0.5 + intensity) * scale,
+      size: spark ? 2.5 : (22 + Math.random() * 30) * (0.45 + intensity * 0.75) * scale,
+      life: 0,
+      max: spark ? 50 + Math.random() * 40 : 34 + Math.random() * 40,
+      spark,
+    });
+  };
+
+  const tick = (now) => {
+    const dt = Math.min((now - lastTime) / 16.67, 3);
+    lastTime = now;
+    intensity += (target - intensity) * 0.045 * dt;
+
+    const count = Math.round(intensity * 7 * dt);
+    for (let i = 0; i < count; i++) spawn();
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life += dt;
+      if (p.life >= p.max) {
+        particles.splice(i, 1);
+        continue;
+      }
+      const t = p.life / p.max;
+      p.x += (p.vx + Math.sin((p.life + i) * 0.15) * 0.5) * dt;
+      // 上に行くほど中央へ寄せて炎の形にする
+      p.x += (width / 2 - p.x) * 0.012 * dt;
+      p.y += p.vy * dt;
+
+      if (p.spark) {
+        ctx.fillStyle = `rgb(255 200 120 / ${1 - t})`;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        continue;
+      }
+
+      const r = p.size * (1 - t * 0.85);
+      const hue = 48 - t * 42;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0, `hsl(${hue} 100% ${72 - t * 30}% / ${(1 - t) * 0.3})`);
+      g.addColorStop(1, `hsl(${hue - 10} 100% 40% / 0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 鎮火したらループを止める
+    if (target === 0 && intensity < 0.02 && particles.length === 0) {
+      intensity = 0;
+      rafId = 0;
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const startFire = () => {
+    target = 1;
+    bonfire.classList.add('is-lit');
+    if (reducedMotion.matches || rafId) return;
+    resize();
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const stopFire = () => {
+    target = 0;
+    bonfire.classList.remove('is-lit');
+  };
+
+  new ResizeObserver(resize).observe(canvas);
+
+  /* ---------- お焚き上げ ---------- */
+  let activeBurns = 0;
+
+  const isImage = (file) => file.type.startsWith('image/') || IMAGE_EXT.test(file.name);
+
+  const addResult = (file, url) => {
+    const name = PREFIX + file.name;
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.textContent = name;
+    li.append(a);
+    results.prepend(li);
+  };
+
+  const burn = (fileList) => {
+    const files = [...fileList].filter(isImage);
+    if (!files.length) {
+      statusEl.textContent = '画像ファイルをくべてください。';
+      return;
+    }
+
+    const duration = reducedMotion.matches ? 1200 : BURN_MS;
+    const items = files.map((file) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.alt = '';
+      img.style.setProperty('--tilt', `${(Math.random() - 0.5) * 24}deg`);
+      img.style.setProperty('--burn-ms', `${duration}ms`);
+      // プレビュー不可の形式（HEIC等）は非表示にして処理は続行
+      img.onerror = () => img.remove();
+      img.src = url;
+      offerings.append(img);
+      return { file, url, img };
+    });
+
+    activeBurns++;
+    statusEl.textContent = 'お焚き上げ中…';
+    startFire();
+
+    setTimeout(() => {
+      items.forEach(({ file, url, img }) => {
+        img.remove();
+        addResult(file, url);
+      });
+      activeBurns--;
+      if (activeBurns === 0) {
+        stopFire();
+        statusEl.textContent = '除霊が完了しました。ファイルをダウンロードできます。';
+      }
+    }, duration);
+  };
+
+  input.addEventListener('change', () => {
+    burn(input.files);
+    input.value = '';
+  });
+
+  bonfire.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    bonfire.classList.add('is-dragover');
+  });
+
+  bonfire.addEventListener('dragleave', (e) => {
+    if (!bonfire.contains(e.relatedTarget)) bonfire.classList.remove('is-dragover');
+  });
+
+  bonfire.addEventListener('drop', (e) => {
+    e.preventDefault();
+    bonfire.classList.remove('is-dragover');
+    burn(e.dataTransfer.files);
+  });
+
+  // 焚き火の外に落としてもブラウザが画像を開かないようにする
+  ['dragover', 'drop'].forEach((type) => {
+    window.addEventListener(type, (e) => e.preventDefault());
+  });
+})();
+</script>
+</body>
+</html>
