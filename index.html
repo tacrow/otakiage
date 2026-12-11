@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>お焚き上げ - v1.0.0</title>
+<title>金宝堂のお焚き上げ - v1.0.1</title>
 <meta name="description" content="画像を焚き火にくべてお焚き上げし、除霊済のファイルとしてダウンロードできます。">
 <style>
   *,
@@ -108,11 +108,16 @@
     pointer-events: none;
   }
 
+  /* 霊は輪郭をぼかして煙らしくする */
+  #spirits {
+    filter: blur(1.2px);
+  }
+
   .logs {
     position: absolute;
     left: 50%;
-    bottom: 8%;
-    width: 72%;
+    bottom: 7%;
+    width: 46%;
     height: auto;
     translate: -50% 0;
     pointer-events: none;
@@ -168,7 +173,7 @@
 
   .hint {
     position: absolute;
-    inset: 22% 0 auto;
+    inset: 18% 0 auto;
     color: var(--muted);
     font-size: 0.9375rem;
     transition: opacity 0.4s;
@@ -183,7 +188,7 @@
     position: absolute;
     inset: auto;
     left: 50%;
-    top: 46%;
+    top: 37%;
     width: auto;
     height: auto;
     max-width: 44%;
@@ -259,56 +264,74 @@
 </head>
 <body>
 <main>
-  <h1>お焚き上げ</h1>
+  <h1>金宝堂のお焚き上げ</h1>
   <p class="lead">画像を焚き火にくべてください</p>
 
   <label class="bonfire" id="bonfire">
     <input class="visually-hidden" id="file-input" type="file" accept="image/*" multiple>
     <span class="visually-hidden">お焚き上げする画像を選択</span>
 
-    <svg class="logs" viewBox="0 0 320 120" aria-hidden="true">
+    <svg class="logs" viewBox="0 0 220 216" aria-hidden="true">
       <defs>
         <linearGradient id="log-bark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#7a573a"/>
-          <stop offset="0.5" stop-color="#3f2817"/>
-          <stop offset="1" stop-color="#140c07"/>
+          <stop offset="0" stop-color="#8f745a"/>
+          <stop offset="0.5" stop-color="#4c392b"/>
+          <stop offset="1" stop-color="#1a120c"/>
         </linearGradient>
-        <radialGradient id="log-end" cx="0.5" cy="0.45" r="0.6">
-          <stop offset="0" stop-color="#b08a5c"/>
-          <stop offset="0.6" stop-color="#7d5a38"/>
-          <stop offset="1" stop-color="#3a2616"/>
-        </radialGradient>
-        <radialGradient id="stone" cx="0.4" cy="0.25" r="0.85">
-          <stop offset="0" stop-color="#6a6a72"/>
-          <stop offset="0.55" stop-color="#2c2c32"/>
-          <stop offset="1" stop-color="#0f0f12"/>
+        <radialGradient id="log-cut" cx="0.5" cy="0.45" r="0.6">
+          <stop offset="0" stop-color="#e6cc9f"/>
+          <stop offset="0.7" stop-color="#c9a26c"/>
+          <stop offset="1" stop-color="#94703f"/>
         </radialGradient>
         <radialGradient id="ember-glow">
           <stop offset="0" stop-color="#fff3bf"/>
           <stop offset="0.35" stop-color="#ff9a2e" stop-opacity="0.9"/>
           <stop offset="1" stop-color="#ff3c00" stop-opacity="0"/>
         </radialGradient>
+        <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6b5937"/>
+          <stop offset="1" stop-color="#2a2216"/>
+        </linearGradient>
+        <!-- 横向きの丸太（右端に切り口） -->
         <g id="log">
-          <rect x="40" y="70" width="240" height="26" rx="7" fill="url(#log-bark)"/>
-          <path d="M54 76h58M128 81h86M72 90h118M204 75h52M150 86h40" fill="none" stroke="#120a05" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
-          <path d="M60 73h70M170 73h80" fill="none" stroke="#a37a52" stroke-width="1" stroke-linecap="round" opacity="0.35"/>
-          <ellipse cx="279" cy="83" rx="5.5" ry="13" fill="url(#log-end)"/>
-          <ellipse cx="279" cy="83" rx="2.6" ry="6.5" fill="none" stroke="#4d351f" stroke-width="0.9"/>
+          <rect x="-98" y="-13" width="194" height="26" rx="6" fill="url(#log-bark)"/>
+          <path d="M-86 -7h52M-20 -3h70M-70 6h96M40 -8h40M-10 9h44M-92 1h30M62 3h26" fill="none" stroke="#140d08" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
+          <path d="M-80 -10.5h60M0 -10.5h70" fill="none" stroke="#c2a88c" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+          <ellipse cx="96" cy="0" rx="6" ry="13" fill="url(#log-cut)" stroke="#3d2c20" stroke-width="1.5"/>
+          <ellipse cx="96" cy="0" rx="3" ry="7" fill="none" stroke="#a37c4c" stroke-width="0.8"/>
+        </g>
+        <!-- 奥行き方向の丸太（切り口が正面） -->
+        <g id="log-end">
+          <circle r="13" fill="url(#log-cut)" stroke="#3d2c20" stroke-width="2.5"/>
+          <circle r="8.5" fill="none" stroke="#a9824f" stroke-width="0.8"/>
+          <circle r="4.5" fill="none" stroke="#a9824f" stroke-width="0.8"/>
+          <path d="M0 0L4 -9M0 0L-8 3M0 0L3 8" fill="none" stroke="#8a6a3e" stroke-width="0.7"/>
+          <circle r="1" fill="#8a6a3e"/>
         </g>
       </defs>
-      <ellipse cx="160" cy="104" rx="146" ry="15" fill="#000" opacity="0.55"/>
-      <ellipse cx="160" cy="98" rx="84" ry="10" fill="#0a0706"/>
-      <use href="#log" transform="rotate(-9 160 83)"/>
-      <use href="#log" transform="translate(320 0) scale(-1 1) rotate(-9 160 83)"/>
-      <use href="#log" transform="rotate(-24 160 64) translate(160 64) scale(0.76 0.92) translate(-160 -83)"/>
-      <use href="#log" transform="translate(320 0) scale(-1 1) rotate(-24 160 64) translate(160 64) scale(0.76 0.92) translate(-160 -83)"/>
-      <ellipse class="ember" cx="160" cy="80" rx="86" ry="20" fill="url(#ember-glow)"/>
-      <g fill="url(#stone)">
-        <ellipse cx="36" cy="102" rx="23" ry="13"/>
-        <ellipse cx="94" cy="110" rx="25" ry="10"/>
-        <ellipse cx="160" cy="112" rx="27" ry="8"/>
-        <ellipse cx="228" cy="110" rx="25" ry="10"/>
-        <ellipse cx="286" cy="102" rx="23" ry="13"/>
+      <g transform="translate(0 46)">
+      <ellipse cx="110" cy="161" rx="108" ry="8" fill="#000" opacity="0.55"/>
+      <ellipse cx="110" cy="159" rx="96" ry="7" fill="url(#sand)"/>
+      <!-- 井桁の内側（隙間から熾火が見える） -->
+      <rect x="34" y="-24" width="152" height="182" fill="#070504"/>
+      <rect class="ember" x="14" y="-40" width="192" height="214" fill="url(#ember-glow)"/>
+      <!-- 下から交互に積む -->
+      <use href="#log" transform="translate(110 146)"/>
+      <use href="#log-end" transform="translate(42 123)"/>
+      <use href="#log-end" transform="translate(178 123) rotate(140)"/>
+      <use href="#log" transform="translate(110 100) scale(-1 1) rotate(0.8)"/>
+      <use href="#log-end" transform="translate(44 77) rotate(70)"/>
+      <use href="#log-end" transform="translate(176 77) rotate(-50)"/>
+      <use href="#log" transform="translate(110 54) rotate(-1)"/>
+      <use href="#log-end" transform="translate(42 31) rotate(200)"/>
+      <use href="#log-end" transform="translate(178 31) rotate(20)"/>
+      <use href="#log" transform="translate(110 8) scale(-1 1) rotate(-0.6)"/>
+      <use href="#log-end" transform="translate(44 -15) rotate(100)"/>
+      <use href="#log-end" transform="translate(176 -15) rotate(-80)"/>
+      <!-- 炎の色を木に映す -->
+      <g opacity="0.3">
+        <ellipse class="ember" cx="110" cy="60" rx="100" ry="100" fill="url(#ember-glow)"/>
+      </g>
       </g>
     </svg>
 
@@ -412,6 +435,7 @@
 
     <div class="offerings" id="offerings" aria-hidden="true"></div>
     <canvas id="fire" aria-hidden="true"></canvas>
+    <canvas id="spirits" aria-hidden="true"></canvas>
     <canvas id="sparks" aria-hidden="true"></canvas>
     <span class="hint" aria-hidden="true">ここに画像をドロップ<br>またはクリックして選択</span>
   </label>
@@ -435,6 +459,8 @@
   const fireCanvas = document.getElementById('fire');
   const sparkCanvas = document.getElementById('sparks');
   const ctx = sparkCanvas.getContext('2d');
+  const spiritCanvas = document.getElementById('spirits');
+  const sctx = spiritCanvas.getContext('2d');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- ノイズ（紙の燃え広がり・明滅に使用） ---------- */
@@ -495,8 +521,8 @@
     void main() {
       vec2 uv = gl_FragCoord.xy / uRes;
       // 薪の位置を原点にした座標（y は上向き）
-      vec2 p = vec2((uv.x - 0.5) * uRes.x / uRes.y, uv.y - 0.19);
-      float H = 0.6 * uI + 0.001;
+      vec2 p = vec2((uv.x - 0.5) * uRes.x / uRes.y, uv.y - 0.385);
+      float H = 0.46 * uI + 0.001;
       float y = p.y / H;
 
       // 上昇するノイズをさらにノイズで歪ませて炎の舌を作る
@@ -587,6 +613,9 @@
     sparkCanvas.width = width * dpr;
     sparkCanvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    spiritCanvas.width = width * dpr;
+    spiritCanvas.height = height * dpr;
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // 炎はぼやけた像なので等倍で十分
     fireCanvas.width = width;
     fireCanvas.height = height;
@@ -597,7 +626,7 @@
     const scale = width / 400;
     particles.push({
       x: width / 2 + (Math.random() - 0.5) * width * (spark ? 0.22 : 0.34),
-      y: height * (spark ? 0.72 : 0.8) + Math.random() * 12,
+      y: height * (spark ? 0.54 : 0.6) + Math.random() * 12,
       vx: (Math.random() - 0.5) * (spark ? 2.2 : 0.7),
       vy: -(spark ? 2.5 + Math.random() * 4 : 1.4 + Math.random() * 2.6) * (0.5 + intensity) * scale,
       size: spark ? 1 + Math.random() * 1.6 : (22 + Math.random() * 30) * (0.45 + intensity * 0.75) * scale,
@@ -651,16 +680,64 @@
   };
 
   /* ---------- 天へ昇って消えていく霊 ---------- */
-  const TRAIL = 24;
+  const SPRITE_W = 64;
+  const SPRITE_H = 176;
+  const SLICE = 4;
+  const SLICES = SPRITE_H / SLICE;
+  const spiritSprites = [];
+
+  // 煙のような人影（頭・肩・たなびく裾、うつろな目と口）を 1 体分つくる
+  const makeSpiritSprite = () => {
+    const c = document.createElement('canvas');
+    c.width = SPRITE_W;
+    c.height = SPRITE_H;
+    const cx = c.getContext('2d');
+    const img = cx.createImageData(SPRITE_W, SPRITE_H);
+    const d = img.data;
+    const seed = Math.random() * 100;
+    const sat = (v) => Math.min(Math.max(v, 0), 1);
+
+    for (let y = 0, j = 0; y < SPRITE_H; y++) {
+      const v = y / SPRITE_H;
+      for (let x = 0; x < SPRITE_W; x++, j += 4) {
+        const u = ((x + 0.5) / SPRITE_W) * 2 - 1;
+        const head = sat(1 - ((u / 0.36) ** 2 + ((v - 0.14) / 0.085) ** 2));
+        let body = 0;
+        if (v > 0.19) {
+          // 首 → 肩 → 下へ細くなる裾
+          const hw = v < 0.27
+            ? lerp(0.18, 0.6, (v - 0.19) / 0.08)
+            : 0.6 * (1 - (v - 0.27) / 0.73) ** 0.8 + 0.04;
+          body = sat(1 - (u / hw) ** 2) * (1 - v * 0.7);
+        }
+        // 下へ行くほどノイズで千切れた煙にする
+        const n = fbm(u * 2.6 + seed, v * 8 + seed);
+        let dens = Math.max(head * 1.1, body) * lerp(0.75 + 0.5 * n, n * 1.9, sat((v - 0.2) / 0.8));
+
+        const eyes = sat(1 - (((Math.abs(u) - 0.15) / 0.085) ** 2 + ((v - 0.128) / 0.026) ** 2));
+        const mouth = sat(1 - ((u / 0.07) ** 2 + ((v - 0.185) / 0.03) ** 2));
+        dens *= 1 - 0.92 * Math.sqrt(Math.max(eyes, mouth));
+
+        d[j] = 205 + 50 * head;
+        d[j + 1] = 222 + 33 * head;
+        d[j + 2] = 255;
+        d[j + 3] = sat(dens) ** 1.15 * 215;
+      }
+    }
+    cx.putImageData(img, 0, 0);
+    return c;
+  };
 
   const spawnSpirit = () => {
-    const scale = width / 400;
+    while (spiritSprites.length < 4) spiritSprites.push(makeSpiritSprite());
+    const unit = width / 400;
     spirits.push({
-      x: width / 2 + (Math.random() - 0.5) * width * 0.3,
-      y: height * (0.4 + Math.random() * 0.12),
-      vy: -(0.7 + Math.random() * 0.8) * scale,
-      r: (9 + Math.random() * 7) * scale,
-      sway: (0.5 + Math.random() * 0.8) * scale,
+      sprite: spiritSprites[Math.floor(Math.random() * spiritSprites.length)],
+      x: width / 2 + (Math.random() - 0.5) * width * 0.34,
+      y: height * (0.3 + Math.random() * 0.12),
+      vy: -(0.45 + Math.random() * 0.5) * unit,
+      scale: (0.7 + Math.random() * 0.5) * unit,
+      sway: (0.35 + Math.random() * 0.5) * unit,
       phase: Math.random() * Math.PI * 2,
       age: 0,
       trail: [],
@@ -672,57 +749,61 @@
       spiritTimer -= dt;
       if (spiritTimer <= 0) {
         spawnSpirit();
-        spiritTimer = 20 + Math.random() * 28;
+        spiritTimer = 26 + Math.random() * 34;
       }
     }
 
-    ctx.globalCompositeOperation = 'source-over';
-    const top = height * 0.04;
+    sctx.clearRect(0, 0, width, height);
+    const top = height * 0.03;
 
     for (let i = spirits.length - 1; i >= 0; i--) {
       const s = spirits[i];
       s.age += dt;
-      s.vy *= 1 + 0.004 * dt;
+      s.vy *= 1 + 0.005 * dt;
       s.y += s.vy * dt;
-      s.x += Math.sin(s.age * 0.05 + s.phase) * s.sway * dt;
+      s.x += Math.sin(s.age * 0.035 + s.phase) * s.sway * dt;
       if (s.y < top) {
         spirits.splice(i, 1);
         continue;
       }
-      s.trail.unshift({ x: s.x, y: s.y });
-      if (s.trail.length > TRAIL) s.trail.pop();
+      s.trail.unshift(s.x);
+      if (s.trail.length > SLICES) s.trail.pop();
 
       // 現れるときと、上端に近づくほど薄くする
-      const a = Math.min(s.age / 25, 1) * Math.min((s.y - top) / (height * 0.3), 1);
+      const a = Math.min(s.age / 40, 1) * Math.min((s.y - top) / (height * 0.35), 1);
+      // 昇るにつれて縦に引き伸ばされる
+      const stretch = 1 + Math.min(s.age * 0.0025, 0.6);
+      const w = SPRITE_W * s.scale;
+      const sliceH = SLICE * s.scale * stretch;
+      const headY = s.y - 0.14 * SPRITE_H * s.scale * stretch;
 
-      // 尾
-      for (let k = 1; k < s.trail.length; k++) {
-        const f = 1 - k / TRAIL;
-        ctx.fillStyle = `rgb(190 215 255 / ${a * 0.1 * f})`;
-        ctx.beginPath();
-        ctx.arc(s.trail[k].x, s.trail[k].y, s.r * 0.8 * f, 0, Math.PI * 2);
-        ctx.fill();
+      // ほのかな光
+      const g = sctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, w * 0.9);
+      g.addColorStop(0, `rgb(190 215 255 / ${a * 0.2})`);
+      g.addColorStop(1, 'rgb(190 215 255 / 0)');
+      sctx.fillStyle = g;
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, w * 0.9, 0, Math.PI * 2);
+      sctx.fill();
+
+      // 横に薄く切って描き、下ほど遅れて揺らすことで裾をたなびかせる
+      // 継ぎ目に縞が出ないよう、切れ目を実ピクセルに揃える
+      const dpr = spiritCanvas.width / width;
+      const snap = (v) => Math.round(v * dpr) / dpr;
+      sctx.globalAlpha = a * 0.85;
+      for (let k = 0; k < SLICES; k++) {
+        const y0 = snap(headY + k * sliceH);
+        const y1 = snap(headY + (k + 1) * sliceH);
+        const f = k / (SLICES - 1);
+        const past = s.trail[Math.min(Math.round(k * 1.2), s.trail.length - 1)] ?? s.x;
+        const wave = Math.sin(k * 0.32 - s.age * 0.11 + s.phase) * 7 * s.scale * f * f;
+        sctx.drawImage(
+          s.sprite,
+          0, k * SLICE, SPRITE_W, SLICE,
+          s.x - w / 2 + (past - s.x) * f + wave, y0, w, y1 - y0,
+        );
       }
-
-      // 頭
-      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 1.6);
-      g.addColorStop(0, `rgb(255 255 255 / ${a * 0.9})`);
-      g.addColorStop(0.45, `rgb(200 225 255 / ${a * 0.55})`);
-      g.addColorStop(1, 'rgb(170 205 255 / 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r * 1.6, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 目と口
-      ctx.fillStyle = `rgb(12 18 45 / ${a * 0.75})`;
-      ctx.beginPath();
-      ctx.ellipse(s.x - s.r * 0.32, s.y - s.r * 0.1, s.r * 0.14, s.r * 0.22, 0, 0, Math.PI * 2);
-      ctx.ellipse(s.x + s.r * 0.32, s.y - s.r * 0.1, s.r * 0.14, s.r * 0.22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(s.x, s.y + s.r * 0.4, s.r * 0.12, s.r * 0.2, 0, 0, Math.PI * 2);
-      ctx.fill();
+      sctx.globalAlpha = 1;
     }
   };
 
@@ -837,6 +918,7 @@
       intensity = 0;
       rafId = 0;
       ctx.clearRect(0, 0, width, height);
+      sctx.clearRect(0, 0, width, height);
       drawFire(time);
       bonfire.style.setProperty('--glow', '0');
       return;
